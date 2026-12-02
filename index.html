@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prefab2Sim · Rendering fidelity for robot navigation</title>
+<meta name="description" content="Generated homes for robotics evaluation, with matched ObjectNav tests of real-time and path-traced rendering in Unreal Engine 5.8.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Prefab2Sim: Does rendering fidelity matter for robot navigation?">
+<meta property="og:description" content="A matched study of real-time and path-traced rendering for robot navigation in procedurally generated homes.">
+<meta property="og:url" content="https://visualknight.github.io/prefab2sim-project/">
+<meta property="og:image" content="https://visualknight.github.io/prefab2sim-project/figures/m3_code_plans.jpg">
+<meta property="og:image:alt" content="Six procedurally generated floor plans with room layouts and furniture footprints">
+<style>
+  :root { --ink: #1c1917; --soft: #57534e; --faint: #a8a29e; --rule: #e7e2d8; --paper: #faf8f3; --plate: #fff;
+          --cap: #0e7490; --bld: #6d28d9; --ver: #047857; --use: #c2410c; --note: #78716c;
+          --good: #047857; --bad: #b91c1c;
+          --serif: Charter, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+          --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+          --mono: "Cascadia Code", "Cascadia Mono", Consolas, monospace; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15.5px/1.6 var(--sans); }
+  a { color: inherit; text-decoration-color: var(--faint); text-underline-offset: 3px; }
+  a:hover { color: var(--use); }
+  .shell { display: grid; grid-template-columns: 236px minmax(0, 1fr); max-width: 1440px; margin: 0 auto; }
+  @media (max-width: 1060px) { .shell { grid-template-columns: minmax(0, 1fr); } .toc { display: none; } }
+  @media (max-width: 700px) { h1 { font-size: 52px; } h2 { font-size: 27px; } .chap { grid-template-columns: 52px 1fr; } .chap .no { font-size: 40px; } .g2 { grid-template-columns: minmax(0, 1fr); } }
+
+  /* contents sidebar */
+  .toc { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; padding: 40px 18px 24px 28px; border-right: 1px solid var(--rule); }
+  .toc .brand { font: 600 22px/1 var(--serif); letter-spacing: -.01em; text-decoration: none; }
+  .toc .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin: 18px 0 20px; font-size: 11.5px; color: var(--soft); }
+  .toc .legend span::before, .toc a::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 7px; vertical-align: 1px; }
+  .toc nav a { display: flex; align-items: baseline; gap: 0; padding: 5px 0; font-size: 13.5px; color: var(--soft); text-decoration: none; border-left: 2px solid transparent; margin-left: -12px; padding-left: 10px; }
+  .toc nav a::before { flex: none; }
+  .toc nav a i { font: normal 11px var(--mono); color: var(--faint); margin-right: 8px; }
+  .toc nav a.on { color: var(--ink); font-weight: 600; border-left-color: var(--c); }
+  .toc .out { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 13px; line-height: 2; }
+  .toc .out a { text-decoration: none; color: var(--soft); } .toc .out a:hover { color: var(--use); }
+  .s-cap { --c: var(--cap); } .s-bld { --c: var(--bld); } .s-ver { --c: var(--ver); } .s-use { --c: var(--use); } .s-note { --c: var(--note); }
+
+  .wrap { padding: 52px 48px 72px; max-width: 1180px; }
+  @media (max-width: 700px) { .wrap { padding: 32px 18px 56px; } }
+
+  /* masthead */
+  .kicker { font: 600 11.5px/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--use); }
+  h1 { font: 600 76px/0.95 var(--serif); letter-spacing: -.025em; margin: 14px 0 14px; }
+  .dek { font: italic 22px/1.45 var(--serif); color: var(--soft); max-width: 780px; margin: 0; }
+  .links { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .links a { font-size: 13px; font-weight: 600; text-decoration: none; padding: 6px 13px; border: 1px solid var(--ink); border-radius: 99px; background: var(--plate); }
+  .links a:hover { background: var(--ink); color: #fff; }
+  .hero { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(20px, 3vw, 42px); }
+  .hero h1 { font-size: clamp(42px, 5.1vw, 78px); }
+  .hero .dek { font-size: clamp(18px, 2vw, 23px); }
+  .hero figure { margin: 0; }
+  .hero img { width: 100%; height: auto; border-radius: 12px; }
+  .hero figcaption { margin-top: 8px; }
+  .preprint-status { display: inline-block; margin: 18px 0 0; padding: 6px 12px; border-left: 3px solid var(--use); background: #f5e9dd; color: var(--ink); font-weight: 700; }
+  .study { margin-top: 38px; padding: clamp(20px, 4vw, 36px); border: 1px solid #d5e0dc; border-radius: 12px; background: #edf4f1; }
+  .study .kicker { color: #176151; margin-bottom: 12px; }
+  .study h2 { max-width: 760px; text-wrap: balance; }
+  .study > p { max-width: 76ch; margin-top: 12px; }
+  .study .numbers { margin-top: 18px; border-top-color: #9eb8ae; border-bottom-color: #d5e0dc; }
+  .study .kpi b { color: #16584a; }
+  .jump { display: none; }
+  :focus-visible { outline: 2px solid var(--cap); outline-offset: 3px; }
+  @media (max-width: 1060px) { .jump { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 24px; font-size: 13px; } }
+  @media (max-width: 760px) { .hero { grid-template-columns: minmax(0, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+  /* chapters */
+  .chap { display: grid; grid-template-columns: 72px 1fr; gap: 6px 18px; margin: 88px 0 22px; align-items: end; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+  .chap .no { font: 500 54px/0.85 var(--serif); color: var(--c); }
+  .chap .eb { font: 700 11.5px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--c); margin-bottom: 8px; }
+  h2 { font: 600 34px/1.12 var(--serif); letter-spacing: -.012em; margin: 0; }
+  h3 { font: 600 18px/1.3 var(--serif); margin: 0 0 8px; }
+  p { margin: 0 0 10px; }
+  .muted { color: var(--soft); } .small { font-size: 14px; }
+  p.muted { font: 18px/1.55 var(--serif); max-width: 820px !important; }
+  code { font: .84em var(--mono); background: #f3efe6; border-radius: 3px; padding: 1px 5px; }
+
+  /* plates */
+  .card { background: var(--plate); border: 1px solid var(--rule); border-radius: 4px; padding: 16px 18px; }
+  .card > img, .card > a > img { margin: 2px 0 0; }
+  .grid { display: grid; gap: 16px; }
+  .g2 { grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); }
+  .g4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  @media (max-width: 900px) { .g2 { grid-template-columns: 1fr; } }
+  img { max-width: 100%; display: block; border-radius: 2px; }
+  .board { background: var(--plate); border: 1px solid var(--rule); padding: 10px; border-radius: 4px; }
+  .cap { color: var(--soft); font-size: 13.5px; line-height: 1.55; margin: 12px 0 0; }
+  .cap > b:first-child { color: var(--ink); }
+  .good { color: var(--good); } .bad { color: var(--bad); }
+
+  /* numbers */
+  .numbers { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); margin: 28px 0 0; }
+  .numbers .kpi { padding: 18px 20px 16px 0; border-bottom: 1px solid var(--rule); }
+  .numbers .kpi:nth-child(3n+2), .numbers .kpi:nth-child(3n) { padding-left: 20px; border-left: 1px solid var(--rule); }
+  .numbers .kpi:nth-last-child(-n+3) { border-bottom: 0; }
+  @media (max-width: 800px) { .numbers { grid-template-columns: 1fr; } .numbers .kpi { padding-left: 0 !important; border-left: 0 !important; border-bottom: 1px solid var(--rule) !important; } }
+  .kpi b { display: block; font: 500 36px/1.05 var(--serif); letter-spacing: -.02em; }
+  .kpi > span { display: block; color: var(--soft); font-size: 13.5px; margin-top: 8px; line-height: 1.45; }
+  .card.kpi b { font-size: 30px; }
+
+  /* demo video */
+  details.demo { margin: 0 0 6px; background: none; border: 0; padding: 0; }
+  details.demo summary { list-style: none; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; font-size: 14.5px; padding: 8px 16px 8px 8px; border-radius: 99px; background: var(--ink); color: #fff; }
+  details.demo summary::-webkit-details-marker { display: none; }
+  details.demo summary::before { content: "\25B6"; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--use); font-size: 10px; padding-left: 2px; }
+  details.demo summary span { font-weight: 400; color: #d6d3d1; font-size: 13px; }
+
+  /* tables */
+  table { border-collapse: collapse; font-size: 13.5px; width: 100%; font-variant-numeric: tabular-nums; }
+  td, th { padding: 7px 12px 7px 0; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); font-weight: 600; border-bottom: 1px solid var(--ink); }
+  tr:last-child td { border-bottom: 0; }
+
+  /* learn */
+  details { background: var(--plate); border: 1px solid var(--rule); border-radius: 4px; padding: 12px 16px; }
+  details summary { cursor: pointer; font: 600 16px/1.4 var(--serif); }
+  details summary span { font: 400 13px var(--sans); color: var(--soft); }
+  details[open] { border-color: #d6cfc0; }
+  details p { margin: 10px 0 0; font-size: 14.5px; }
+  details .where { color: var(--soft); font-size: 12.5px; }
+
+  ul { margin: 6px 0; padding-left: 20px; } li { margin: 4px 0; }
+  footer { color: var(--soft); font-size: 12.5px; margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--ink); }
+  .status td:last-child { white-space: nowrap; }
+  @media (max-width: 700px) {
+    h1 { font-size: 44px; }
+    h2 { font-size: 27px; overflow-wrap: anywhere; }
+    .chap { grid-template-columns: 52px minmax(0, 1fr); }
+    .chap .no { font-size: 40px; }
+    table { display: block; overflow-x: auto; }
+    .wrap { overflow-x: hidden; }
+  }
+</style>
+</head>
+<body><div class="shell" id="top">
+<aside class="toc">
+  <a class="brand" href="#top">Prefab2Sim</a>
+  <div class="legend"><span class="s-bld">Build</span><span class="s-cap">Render</span><span class="s-ver">Verify</span><span class="s-use">Use</span></div>
+  <nav aria-label="Contents"><a class="s-bld" href="#architecture"><i>01</i>Architecture</a><a class="s-bld" href="#houses"><i>02</i>Generated houses</a><a class="s-bld" href="#generator"><i>03</i>An agent evolves the generator</a><a class="s-cap" href="#rendering"><i>04</i>Rendering cost</a><a class="s-ver" href="#runtimes"><i>05</i>Two runtimes, one scene</a><a class="s-use" href="#objectnav"><i>06</i>Navigation results</a><a class="s-use" href="#viewpoint"><i>07</i>The robot's viewpoint</a><a class="s-note" href="#status"><i>08</i>Resources</a></nav>
+  <div class="out"><a href="#study">Study at a glance</a></div>
+</aside>
+<main class="wrap">
+
+<header class="hero">
+  <div>
+    <p class="kicker">Robotics simulation research</p>
+    <h1>Prefab2Sim</h1>
+    <p class="dek">Generated homes for testing robot navigation in Unreal Engine.</p>
+    <p class="preprint-status">Preprint paper coming soon</p>
+    <p class="cap">Yibo Liu &middot; Independent Researcher &middot; November 2026</p>
+  </div>
+  <figure>
+    <img src="figures/m3_code_plans.jpg" alt="Six generated floor plans showing room layouts and furniture footprints" fetchpriority="high">
+    <figcaption class="cap">Example floor plans from the Prefab2Sim generator.</figcaption>
+  </figure>
+</header>
+
+<nav class="jump" aria-label="On this page"><a href="#study">Study</a><a href="#architecture">Pipeline</a><a href="#houses">Generated houses</a><a href="#rendering">Rendering</a><a href="#objectnav">Navigation</a><a href="#status">Resources</a></nav>
+
+<section class="study" id="study" aria-labelledby="study-title">
+  <p class="kicker">The study at a glance</p>
+  <h2 id="study-title">Does rendering fidelity matter for robot navigation?</h2>
+  <p>In a simulated living room, light bouncing off the walls can bring a sofa out of shadow. That can make the room
+    look more realistic to us, but does it help a robot find the sofa? The answer matters when you're deciding how much
+    computing time to spend on rendering. We built Prefab2Sim to make that trade-off easier to test. In each pair of
+    runs, the agent started from the same pose in the same generated house and looked for the same object. We changed
+    only how Unreal rendered what the agent saw.</p>
+  <p><strong>What we found:</strong> Path tracing matched the rendering reference more closely, but did not show a clear,
+    consistent advantage in navigation success.</p>
+  <div class="numbers">
+    <div class="kpi"><b>4.7 vs 257 ms</b><span>Lumen GPU frame time vs. path-tracing sampling time, excluding denoising.</span></div>
+    <div class="kpi"><b>240 pairs</b><span>Matched daytime episodes per agent for UniGoal and VLFM, across 20 houses.</span></div>
+    <div class="kpi"><b>1,000 houses</b><span>Passed the generator's internal checks.</span></div>
+  </div>
+  <div class="links"><a href="#objectnav">See the paired results</a><a href="#rendering">Compare rendering costs</a></div>
+</section>
+
+<div class="chap s-bld" id="architecture"><div class="no">01</div><div><div class="eb">Build</div><h2>Architecture</h2></div></div>
+<!--arch:start-->
+<style>
+.arch { position: relative; }
+.arch .node { cursor: pointer; outline: none; transition: opacity .15s; }
+.arch .node rect { transition: stroke-width .15s; }
+.arch.hovering .node:not(.on) { opacity: .45; }
+.arch .node.on rect { stroke-width: 3.6; }
+.arch .hint { margin: 8px 4px 0; color: var(--soft); font-size: 13px; }
+.archtip { position: absolute; z-index: 5; width: 330px; max-width: calc(100% - 16px); background: #fff; border: 1px solid var(--rule);
+  border-top: 4px solid var(--c); border-radius: 6px; box-shadow: 0 10px 28px rgba(15, 23, 42, .18); padding: 12px 14px 12px;
+  font-size: 13.5px; line-height: 1.45; pointer-events: none; }
+.archtip h4 { margin: 0 0 6px; font-size: 15px; color: var(--c); }
+.archtip p { margin: 0; }
+</style>
+<div class="board arch">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 660" style="width:100%;height:auto;display:block" font-family="'Segoe Print', 'Comic Sans MS', cursive" role="img" aria-label="Prefab2Sim system view">
+  <defs>
+    <filter id="arch_rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.5"/>
+    </filter>
+    <marker id="arch_a_bld" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#6d28d9" stroke-width="1.8"/></marker>
+    <marker id="arch_a_ren" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#0e7490" stroke-width="1.8"/></marker>
+    <marker id="arch_a_ver" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#047857" stroke-width="1.8"/></marker>
+    <marker id="arch_a_use" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#c2410c" stroke-width="1.8"/></marker>
+    <marker id="arch_a_ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#1e293b" stroke-width="1.8"/></marker>
+    <marker id="arch_a_soft" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#64748b" stroke-width="1.8"/></marker>
+  </defs>
+  <rect width="1180" height="660" fill="#fbfbf7"/>
+  <text x="24" y="42" font-size="24" fill="#1e293b">Prefab2Sim · system view</text>
+  <text x="24" y="68" font-size="13" fill="#64748b">Live Unreal observations and kinematic ObjectNav; selected scenes also undergo separate Isaac Sim checks.</text>
+  <rect x="20" y="96" width="270" height="510" rx="14" fill="#f5f3ff" opacity="0.7"/>
+  <text x="34" y="122" font-size="13" fill="#6d28d9" text-anchor="start" font-weight="bold">1 · BUILD</text>
+  <rect x="310" y="96" width="260" height="510" rx="14" fill="#ecfeff" opacity="0.7"/>
+  <text x="324" y="122" font-size="13" fill="#0e7490" text-anchor="start" font-weight="bold">2 · RENDER</text>
+  <rect x="590" y="96" width="240" height="510" rx="14" fill="#ecfdf5" opacity="0.7"/>
+  <text x="604" y="122" font-size="13" fill="#047857" text-anchor="start" font-weight="bold">3 · VERIFY</text>
+  <rect x="850" y="96" width="310" height="510" rx="14" fill="#fff7ed" opacity="0.7"/>
+  <text x="864" y="122" font-size="13" fill="#c2410c" text-anchor="start" font-weight="bold">4 · USE</text>
+  <g class="node" data-k="assets" data-stage="bld" tabindex="0">
+  <rect x="36" y="150" width="238" height="96" rx="10" fill="#ffffff" stroke="#6d28d9" stroke-width="2.2" filter="url(#arch_rough)"/>
+  <text x="50" y="176" font-size="16" fill="#1e293b" text-anchor="start" font-weight="bold">Asset library</text>
+  <text x="50" y="198" font-size="13" fill="#1e293b" text-anchor="start" font-weight="normal">game kits from Fab, SimReady</text>
+  <text x="50" y="217" font-size="13" fill="#1e293b" text-anchor="start" font-weight="normal">audited against budgets</text>
+  </g>
+  <g class="node" data-k="generator" data-stage="bld" tabindex="0">
+  <rect x="36" y="266" width="238" height="118" rx="10" fill="#ffffff" stroke="#6d28d9" stroke-width="2.2" filter="url(#arch_rough)"/>
+  <text x="50" y="292" font-size="16" fill="#1e293b" text-anchor="start" font-weight="bold">House generator</text>
+  <text x="50" y="314" font-size="13" fill="#1e293b" text-anchor="start" font-weight="normal">rooms, doors, furniture rules,</text>
+  <text x="50" y="333" font-size="13" fill="#1e293b" text-anchor="start" font-weight="normal">decor, a light budget;</text>
+  <text x="50" y="352" font-size="13" fill="#1e293b" text-anchor="start" font-weight="normal">re-plans what can't be reached</text>
+  </g>
+  <g class="node" data-k="recipe" data-stage="bld" tabindex="0">
+  <rect x="36" y="404" width="238" height="90" rx="10" fill="#ede9fe" stroke="#6d28d9" stroke-width="2.2" filter="url(#arch_rough)"/>
+  <text x="50" y="430" font-size="16" fill="#1e293b" text-anchor="start" font-weight="bold">House recipe</text>
+  <text x="50" y="452" font-size="13" fill="#1e293b" text-anchor="start" font-weight="normal">one JSON per house:</text>
+  <text x="50" y="471" font-size="13" fill="#1e293b" text-anchor="start" font-weight="normal">what goes where</text>
+  </g>
+  <g class="node" data-k="agent" data-stage="bld" tabindex="0">
+  <rect x="36" y="514" width="238" height="76" rx="10" fill="#ffffff" stroke="#6d28d9" stroke-width="2.2" filter="url(#arch_rough)"/>
+  <text x="50" y="540" font-size="16" fill="#1e293b" text-anchor="start" font-weight="bold">Coding agent</text>
+  <text x="50" y="562" font-size="13" fill="#1e293b" text-anchor="start" font-weight="normal">evolves the generator</text>
+  </g>
+  <g class="node" data-k="obs" data-stage="ren" tabindex="0">
+  <rect x="326" y="150" width="228" height="96" rx="10" fill="#ffffff" stroke="#0e7490" stroke-width="2.2" filter="url(#arch_rough)"/>
+  <text x="340" y="176" font-size="16" fill="#1e293b" text-anchor="start" font-weight="bold">Observation server</text>
+  <text x="340" y="198" font-size="13" fill="#1e293b" text-anchor="start" font-weight="normal">RGB-D at every robot</text>
+  <text x="340" y="217" font-size="13" fill="#1e293b" text-anchor="start" font-weight="normal">step, rendered live</text>
+  </g>
+  <g class="node" data-k="ue" data-stage="ren" tabindex="0">
+  <rect x="326" y="266" width="228" height="118" rx="10" fill="#ffffff" stroke="#0e7490" stroke-width="2.2" filter="url(#arch_rough)"/>
+  <text x="340" y="292" font-size="16" fill="#1e293b" text-anchor="start" font-weight="bold">Unreal Engine 5.8</text>
+  <text x="340" y="314" font-size="13" fill="#1e293b" text-anchor="start" font-weight="normal">level built by script</text>
+  <text x="340" y="333" font-size="13" fill="#1e293b" text-anchor="start" font-weight="normal">Lumen · MegaLights</text>
+  <text x="340" y="352" font-size="13" fill="#1e293b" text-anchor="start" font-weight="normal">photographer's cameras</text>
+  </g>
+  <g class="node" data-k="tiers" data-stage="ren" tabindex="0">
+  <rect x="326" y="404" width="228" height="96" rx="10" fill="#ffffff" stroke="#0e7490" stroke-width="2.2" filter="url(#arch_rough)"/>
+  <text x="340" y="430" font-size="16" fill="#1e293b" text-anchor="start" font-weight="bold">Fidelity tiers</text>
+  <text x="340" y="452" font-size="13" fill="#1e293b" text-anchor="start" font-weight="normal">real-time vs a path-</text>
+  <text x="340" y="471" font-size="13" fill="#1e293b" text-anchor="start" font-weight="normal">traced reference</text>
+  </g>
+  <g class="node" data-k="isaac" data-stage="ver" tabindex="0">
+  <rect x="606" y="150" width="208" height="130" rx="10" fill="#ffffff" stroke="#047857" stroke-width="2.2" filter="url(#arch_rough)"/>
+  <text x="620" y="176" font-size="16" fill="#1e293b" text-anchor="start" font-weight="bold">Isaac Sim checks</text>
+  <text x="620" y="198" font-size="13" fill="#1e293b" text-anchor="start" font-weight="normal">OpenUSD export of the</text>
+  <text x="620" y="217" font-size="13" fill="#1e293b" text-anchor="start" font-weight="normal">same level: colliders,</text>
+  <text x="620" y="236" font-size="13" fill="#1e293b" text-anchor="start" font-weight="normal">occupancy, Carter drive</text>
+  </g>
+  <g class="node" data-k="episodes" data-stage="ver" tabindex="0">
+  <rect x="606" y="300" width="208" height="100" rx="10" fill="#ffffff" stroke="#047857" stroke-width="2.2" filter="url(#arch_rough)"/>
+  <text x="620" y="326" font-size="16" fill="#1e293b" text-anchor="start" font-weight="bold">ObjectNav episodes</text>
+  <text x="620" y="348" font-size="13" fill="#1e293b" text-anchor="start" font-weight="normal">hard starts and goals;</text>
+  <text x="620" y="367" font-size="13" fill="#1e293b" text-anchor="start" font-weight="normal">selected Isaac map checks</text>
+  </g>
+  <g class="node" data-k="visual" data-stage="ver" tabindex="0">
+  <rect x="606" y="420" width="208" height="100" rx="10" fill="#ffffff" stroke="#047857" stroke-width="2.2" filter="url(#arch_rough)"/>
+  <text x="620" y="446" font-size="16" fill="#1e293b" text-anchor="start" font-weight="bold">Visual checks</text>
+  <text x="620" y="468" font-size="13" fill="#1e293b" text-anchor="start" font-weight="normal">framing and plausibility,</text>
+  <text x="620" y="487" font-size="13" fill="#1e293b" text-anchor="start" font-weight="normal">image-difference judge</text>
+  </g>
+  <g class="node" data-k="agents" data-stage="use" tabindex="0">
+  <rect x="866" y="150" width="278" height="108" rx="10" fill="#ffffff" stroke="#c2410c" stroke-width="2.2" filter="url(#arch_rough)"/>
+  <text x="880" y="176" font-size="16" fill="#1e293b" text-anchor="start" font-weight="bold">Zero-shot agents</text>
+  <text x="880" y="198" font-size="13" fill="#1e293b" text-anchor="start" font-weight="normal">VLFM (Windows)</text>
+  <text x="880" y="217" font-size="13" fill="#1e293b" text-anchor="start" font-weight="normal">SG-Nav, UniGoal (WSL2)</text>
+  </g>
+  <g class="node" data-k="runner" data-stage="use" tabindex="0">
+  <rect x="866" y="300" width="278" height="118" rx="10" fill="#ffffff" stroke="#c2410c" stroke-width="2.2" filter="url(#arch_rough)"/>
+  <text x="880" y="326" font-size="16" fill="#1e293b" text-anchor="start" font-weight="bold">ObjectNav runner</text>
+  <text x="880" y="348" font-size="13" fill="#1e293b" text-anchor="start" font-weight="normal">kinematic motion on raster;</text>
+  <text x="880" y="367" font-size="13" fill="#1e293b" text-anchor="start" font-weight="normal">scores Success and SPL;</text>
+  <text x="880" y="386" font-size="13" fill="#1e293b" text-anchor="start" font-weight="normal">pausable batches</text>
+  </g>
+  <g class="node" data-k="media" data-stage="use" tabindex="0">
+  <rect x="866" y="440" width="278" height="90" rx="10" fill="#ffffff" stroke="#c2410c" stroke-width="2.2" filter="url(#arch_rough)"/>
+  <text x="880" y="466" font-size="16" fill="#1e293b" text-anchor="start" font-weight="bold">Photos and videos</text>
+  <text x="880" y="488" font-size="13" fill="#1e293b" text-anchor="start" font-weight="normal">hero shots, robot tours</text>
+  </g>
+  <path d="M155,246 L155,262" fill="none" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arch_a_bld)" />
+  <path d="M155,384 L155,400" fill="none" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arch_a_bld)" />
+  <path d="M274,446 C298,446 300,325 322,325" fill="none" stroke="#6d28d9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arch_a_bld)" />
+  <path d="M440,266 L440,250" fill="none" stroke="#0e7490" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arch_a_ren)" />
+  <path d="M440,384 L440,400" fill="none" stroke="#0e7490" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arch_a_ren)" />
+  <path d="M554,296 C580,296 578,205 602,205" fill="none" stroke="#047857" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arch_a_ver)" />
+  <text x="476" y="260" font-size="11" fill="#047857" text-anchor="start" font-weight="normal">OpenUSD</text>
+  <path d="M710,280 L710,296" fill="none" stroke="#047857" stroke-width="2.2" stroke-dasharray="3 3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arch_a_ver)" />
+  <path d="M554,350 C582,350 580,470 602,470" fill="none" stroke="#047857" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arch_a_ver)" />
+  <path d="M814,390 L862,390" fill="none" stroke="#c2410c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arch_a_use)" />
+  <path d="M440,150 L440,138 L840,138 L840,330 L862,330" fill="none" stroke="#0e7490" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arch_a_ren)" />
+  <text x="722" y="133" font-size="11" fill="#0e7490" text-anchor="start" font-weight="normal">RGB-D, live</text>
+  <path d="M960,296 L960,262" fill="none" stroke="#c2410c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arch_a_use)" />
+  <path d="M1060,262 L1060,296" fill="none" stroke="#c2410c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arch_a_use)" />
+  <text x="968" y="284" font-size="11" fill="#c2410c" text-anchor="start" font-weight="normal">RGB-D</text>
+  <text x="1068" y="284" font-size="11" fill="#c2410c" text-anchor="start" font-weight="normal">action</text>
+  <path d="M1144,400 L1158,400 L1158,628 L155,628 L155,594" fill="none" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 6" marker-end="url(#arch_a_bld)" />
+  <path d="M710,520 L710,628" fill="none" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 6" />
+  <text x="240" y="621" font-size="11" fill="#6d28d9" text-anchor="start" font-weight="normal">checks and robot results feed the next generator version</text>
+  <path d="M36,552 L26,552 L26,325 L32,325" fill="none" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 6" marker-end="url(#arch_a_bld)" />
+</svg>
+<div class="archtip" hidden></div>
+<div class="archd" data-k="assets" hidden><h4>Asset library</h4><p>Fab kits and NVIDIA SimReady props are checked against mesh and texture budgets. Licensed assets are not redistributed.</p></div>
+<div class="archd" data-k="generator" hidden><h4>House generator</h4><p>Python rules lay out and furnish rooms, then check whether the robot can reach rooms and goals.</p></div>
+<div class="archd" data-k="recipe" hidden><h4>House recipe</h4><p>One JSON file describes the geometry, object placements, lighting, and camera views.</p></div>
+<div class="archd" data-k="agent" hidden><h4>Coding agent</h4><p>Revises the generator's code in response to failures; past versions can be tested against the same checks.</p></div>
+<div class="archd" data-k="ue" hidden><h4>Unreal Engine 5.8</h4><p>Editor scripts turn each recipe into a level with geometry, materials, and lights.</p></div>
+<div class="archd" data-k="obs" hidden><h4>Observation server</h4><p>Moves the camera and returns a live color and depth observation at each step.</p></div>
+<div class="archd" data-k="tiers" hidden><h4>Fidelity tiers</h4><p>Vary the rendered image while keeping the scene and camera fixed.</p></div>
+<div class="archd" data-k="isaac" hidden><h4>Isaac Sim checks</h4><p>Builds occupancy maps and tests planned drives on selected OpenUSD exports.</p></div>
+<div class="archd" data-k="episodes" hidden><h4>ObjectNav episodes</h4><p>Each episode pairs a starting pose with a goal object class, such as a chair.</p></div>
+<div class="archd" data-k="visual" hidden><h4>Visual checks</h4><p>Review object placement and compare images before and after a change.</p></div>
+<div class="archd" data-k="agents" hidden><h4>Zero-shot agents</h4><p>VLFM, SG-Nav, and UniGoal take observations and select navigation actions.</p></div>
+<div class="archd" data-k="runner" hidden><h4>ObjectNav runner</h4><p>Moves a kinematic agent and scores success and path efficiency, independently of Isaac Sim.</p></div>
+<div class="archd" data-k="media" hidden><h4>Photos and videos</h4><p>Automated cameras capture room photos and robot's-eye tours.</p></div>
+<p class="hint">Hover, tap, or focus a box for details.</p>
+</div>
+<script>
+(() => {
+  const box = document.querySelector('.arch'); if (!box) return;
+  const tip = box.querySelector('.archtip'), nodes = box.querySelectorAll('.node');
+  let pinned = null;
+  const show = (g) => {
+    const d = box.querySelector('.archd[data-k="' + g.dataset.k + '"]'); if (!d) return;
+    nodes.forEach((x) => x.classList.toggle('on', x === g)); box.classList.add('hovering');
+    tip.style.setProperty('--c', g.querySelector('rect').getAttribute('stroke'));
+    tip.innerHTML = d.innerHTML; tip.hidden = false;
+    const b = box.getBoundingClientRect(), r = g.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+    let x = r.right - b.left + 10, y = r.top - b.top;
+    if (x + tw > b.width) x = r.left - b.left - tw - 10;
+    if (x < 0) { x = 8; y = b.height + 6; }  // narrow screens: under the diagram, which stays visible
+    else y = Math.max(0, Math.min(y, b.height - th));
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  };
+  const hide = () => { if (pinned) return; tip.hidden = true; box.classList.remove('hovering'); nodes.forEach((x) => x.classList.remove('on')); };
+  nodes.forEach((g) => {
+    g.addEventListener('mouseenter', () => { if (!pinned) show(g); });
+    g.addEventListener('mouseleave', hide);
+    g.addEventListener('focus', () => show(g)); g.addEventListener('blur', () => { pinned = null; hide(); });
+    g.addEventListener('click', (e) => { e.stopPropagation(); pinned = pinned === g ? null : g; show(g); if (!pinned) hide(); });
+  });
+  document.addEventListener('click', () => { pinned = null; hide(); });
+})();
+</script>
+<!--arch:end-->
+<p class="cap">Unreal renders live observations for navigation. Selected scenes go to Isaac Sim for separate physics checks.</p>
+
+<div class="chap s-bld" id="houses"><div class="no">02</div><div><div class="eb">Build</div><h2>Generated houses</h2></div></div>
+<p class="muted">Placement rules connect rooms, fit furniture, and arrange lights. Before building a level, the generator checks that the robot can reach each goal object.</p>
+
+<div class="chap s-bld" id="generator"><div class="no">03</div><div><div class="eb">Build</div><h2>An agent evolves the generator</h2></div></div>
+<p class="muted">An AI coding agent revised the generator's rules rather than placing furniture by hand.</p>
+<div class="card"><img src="figures/paper/generator_history.svg" alt="Room checks and object diversity across 30 generator revisions" loading="lazy">
+  <p class="cap">Across 30 re-scored versions, objects per house rose from 21 to 66 while the automated room checks found fewer defects.</p></div>
+
+<div class="chap s-cap" id="rendering"><div class="no">04</div><div><div class="eb">Render</div><h2>What does path tracing cost?</h2></div></div>
+<p class="muted">On 21 separate showcase views at 1600 &times; 1000 on an RTX 4090, path-tracing sampling was estimated to take about 55 times as long as a Lumen GPU frame.</p>
+<div class="card small"><table>
+  <tr><th>Renderer</th><th>GPU time</th><th>FLIP error vs. reference</th></tr>
+  <tr><td>Direct light only (T0)</td><td>2.9 ms</td><td>0.75</td></tr>
+  <tr><td>Real-time Lumen (T1)</td><td><b>4.7 ms</b></td><td>0.21</td></tr>
+  <tr><td>Path tracing, 16 samples per pixel</td><td>257 ms</td><td>0.12 (after denoising)</td></tr>
+  <tr><td><strong>Reference: Unreal path tracer</strong><br>4,096 samples per pixel with OIDN High Quality denoising</td><td>65,800 ms</td><td>0 (baseline)</td></tr>
+</table>
+  <p class="cap">Lower FLIP means closer to the reference. Path-tracing times are sampling estimates that exclude denoising, not end-to-end navigation timings.</p></div>
+
+<div class="chap s-ver" id="runtimes"><div class="no">05</div><div><div class="eb">Verify</div><h2>Two runtimes, one scene</h2></div></div>
+<p class="muted">OpenUSD carries geometry, colliders, and semantic labels from Unreal to Isaac Sim for collision and reachability checks.</p>
+
+<div class="chap s-use" id="objectnav"><div class="no">06</div><div><div class="eb">Evaluate</div><h2>What changed in navigation?</h2></div></div>
+<p class="muted">In ObjectNav, an agent starts in one room and looks for an object in another. Navigation uses kinematic motion and live Unreal observations, not Isaac Sim physics.</p>
+<div class="card" style="margin-bottom:12px"><h3>Daytime: paired results vary by agent</h3><a href="figures/paper/paired_success.svg"><img src="figures/paper/paired_success.svg" alt="Matched daytime ObjectNav success differences and 95% house-bootstrap intervals" loading="lazy"></a>
+  <p class="cap">Across 240 paired episodes per agent, Lumen minus path tracing was &minus;5.8 percentage points for UniGoal (95% house-bootstrap interval &minus;12.1 to 0.0) and 0.0 for VLFM (&minus;4.2 to +4.6). Equal totals can hide different episode outcomes.</p></div>
+<details>
+  <summary>Night-time and RGB-only comparisons</summary>
+  <p>The night-time tests found no clear change in aggregate success with Lumen on or off. In a separate exploratory RGB-only test, Uni-NaVid succeeded on 13 of 60 paired episodes with Lumen and 14 of 60 with path tracing. This comparison does not isolate the effect of depth.</p>
+  <p class="where">SG-Nav and UniGoal used a local 2B vision model in place of their original model setups.</p>
+</details>
+
+<div class="chap s-use" id="viewpoint"><div class="no">07</div><div><div class="eb">Use</div><h2>The robot's viewpoint</h2></div></div>
+<p class="muted">In a 48-episode VLFM pilot, success fell from 79% with the 0.88 m Habitat camera to 35% with the 0.35 m Nova Carter camera.</p>
+
+<div class="chap s-note" id="status"><div class="no">08</div><div><div class="eb">Resources</div><h2>Code and audit</h2></div></div>
+<p>The code and the asset-free navigation audit will be released alongside the preprint.</p>
+
+<footer>Prefab2Sim &middot; Follows <a href="https://visualknight.github.io/scan2usd/">Scan2USD</a></footer>
+</main></div>
+<script>
+const links = [...document.querySelectorAll('.toc nav a')];
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '0px 0px -75% 0px' });
+document.querySelectorAll('.chap').forEach(c => obs.observe(c));
+</script>
+</body>
+</html>
